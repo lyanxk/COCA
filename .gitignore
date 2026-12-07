@@ -1,0 +1,18 @@
+# Build outputs
+build/
+out/
+*.exe
+*.dll
+*.lib
+*.pdb
+*.obj
+
+# Large third-party prebuilt SDKs
+third_party/opencv/
+third_party/onnxruntime/
+
+# APK installers
+*.apk
+
+# Runtime data & local configuration
+data/

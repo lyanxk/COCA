@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COCA 控制台 · 部落冲突多开台</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="arena-backdrop" aria-hidden="true">
+    <div class="sunburst-rays"></div>
+    <div class="electric-mist"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- 顶部装甲横幅 -->
+    <header class="dragon-header">
+      <div class="dragon-scale-overlay" aria-hidden="true"></div>
+      <div class="header-inner">
+        <div class="brand-cluster">
+          <div class="crest-badge" aria-hidden="true">
+            <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+              <polygon points="16,2 28,8 25,22 16,30 7,22 4,8" fill="#183056" stroke="#7dfff5" stroke-width="2" />
+              <polygon points="16,6 23,11 20,21 16,26 12,21 9,11" fill="#2486f5" />
+              <polygon points="16,7 20,14 16,24 12,14" fill="#b8fff9" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <div class="brand-title-row">
+              <h1>COCA 控制台</h1>
+              <span class="spine-pill">部落冲突多开台</span>
+            </div>
+            <p class="brand-sub">三开实时任务监控 · 自动打鱼与部落战 · 捐兵互切与村庄养成</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <div class="host-hud" id="host-hud" title="当前宿主机资源占用">
+            <span class="host-hud-item">
+              <span>主机计算</span>
+              <strong id="host-cpu">--%</strong>
+            </span>
+            <span class="host-hud-sep"></span>
+            <span class="host-hud-item">
+              <span>内存占用</span>
+              <strong id="host-mem">-- MB</strong>
+            </span>
+          </div>
+
+          <div class="sse-pill disconnected" id="sse-status">
+            <span class="sse-dot"></span>
+            <span id="sse-status-text">连接中</span>
+          </div>
+
+          <button class="coc-badge-btn" id="btn-refresh-all" type="button" title="刷新全部状态">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M20 12a8 8 0 1 1-2.34-5.66" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" />
+              <polygon points="20,3 21,9 15,8" fill="#b8fff9" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 顶部三机队列切换卡片 -->
+    <section class="fleet-section">
+      <div class="section-bar">
+        <div class="section-label">
+          <span class="crystal-dot"></span>
+          <span>多开模拟器队列</span>
+          <span class="mini-counter" id="fleet-counter">3 台设备</span>
+        </div>
+        <div class="fleet-hint">点击任意卡片切换当前操作与方案编辑目标</div>
+      </div>
+      <div class="fleet-grid" id="fleet-grid">
+        <div class="skeleton-card">正在读取模拟器状态...</div>
+      </div>
+    </section>
+
+    <!-- 主工作台 -->
+    <main class="workbench">
+      <div class="workbench-top">
+        <div class="active-vm-banner" id="active-vm-banner">
+          <div class="active-vm-info">
+            <div class="spine-crystal-lg offline" id="active-vm-crystal"></div>
+            <div>
+              <div class="active-vm-title-row">
+                <h2 id="active-vm-title">1 号机</h2>
+                <span class="status-chip offline" id="active-vm-status">待机中</span>
+                <span class="mode-badge normal" id="active-vm-mode">正常模式</span>
+              </div>
+              <div class="active-vm-meta" id="active-vm-meta">正在等待状态同步...</div>
+            </div>
+          </div>
+          <div class="active-vm-controls">
+            <div class="account-selector-wrap">
+              <label for="quick-vm-select">当前设备</label>
+              <select class="coc-select compact" id="quick-vm-select">
+                <option value="0">1 号机</option>
+                <option value="1">2 号机</option>
+                <option value="2">3 号机</option>
+              </select>
+            </div>
+            <div class="vm-power-group">
+              <button class="coc-btn coc-btn-amber compact" id="btn-active-pause" type="button" disabled>暂停</button>
+              <button class="coc-btn coc-btn-cyan compact" id="btn-active-toggle" type="button">启动挂机</button>
+            </div>
+          </div>
+        </div>
+
+        <nav class="mode-tabs" role="tablist" aria-label="功能页面导航">
+          <button class="mode-tab active" data-tab="overview" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <rect x="3" y="4" width="8" height="7" rx="1.5" stroke="currentColor" stroke-width="2" />
+              <rect x="13" y="4" width="8" height="7" rx="1.5" stroke="currentColor" stroke-width="2" />
+              <rect x="3" y="13" width="18" height="7" rx="1.5" stroke="currentColor" stroke-width="2" />
+            </svg>
+            <span>实时总览</span>
+          </button>
+          <button class="mode-tab" data-tab="profile" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <polygon points="12,3 20,7.5 20,16.5 12,21 4,16.5 4,7.5" stroke="currentColor" stroke-width="2" />
+              <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" />
+            </svg>
+            <span>挂机方案</span>
+            <span class="tab-badge hidden" id="tab-dirty-badge">未保存</span>
+          </button>
+          <button class="mode-tab" data-tab="logs" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <path d="M5 6h14M5 12h14M5 18h9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+            </svg>
+            <span>运行日志</span>
+            <span class="tab-badge hidden" id="tab-log-badge">0</span>
+          </button>
+          <button class="mode-tab" data-tab="vision" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              <rect x="8" y="8" width="8" height="8" rx="1" stroke="currentColor" stroke-width="2" />
+            </svg>
+            <span>采图与识别调试</span>
+          </button>
+          <button class="mode-tab" data-tab="vms" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <rect x="4" y="4" width="16" height="11" rx="2" stroke="currentColor" stroke-width="2" />
+              <path d="M9 19h6M12 15v4" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            <span>模拟器管理</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="workspace-body">
+        <!-- Tab 1: 实时总览 -->
+        <section class="tab-panel" id="tab-overview">
+          <div class="live-preview-grid" id="live-preview-grid">
+            <div class="skeleton-card">正在加载三台模拟器任务状态...</div>
+          </div>
+        </section>
+
+        <!-- Tab 2: 挂机方案 -->
+        <section class="tab-panel hidden" id="tab-profile">
+          <div class="editor-toolbar">
+            <div class="category-nav" id="profile-module-tabs">
+              <button class="cat-chip active" data-mod="guard" type="button">保活与异常</button>
+              <button class="cat-chip" data-mod="battle" type="button">造兵打鱼与对战</button>
+              <button class="cat-chip" data-mod="donate" type="button">捐兵与模式互切</button>
+              <button class="cat-chip" data-mod="upgrade" type="button">主村庄养成</button>
+              <button class="cat-chip" data-mod="daily" type="button">日常与奖励</button>
+            </div>
+            <div class="profile-copy-bar">
+              <select class="coc-select compact" id="copy-source-select" aria-label="选择要复制的来源模拟器">
+                <option value="0">从 1 号机复制</option>
+                <option value="1">从 2 号机复制</option>
+                <option value="2">从 3 号机复制</option>
+              </select>
+              <button class="coc-btn coc-btn-light compact" id="btn-copy-profile" type="button">一键套用</button>
+              <button class="coc-btn coc-btn-slate compact" id="btn-open-backups" type="button">备份与恢复</button>
+            </div>
+          </div>
+          <div id="profile-editor-body"></div>
+        </section>
+
+        <!-- Tab 3: 运行日志 -->
+        <section class="tab-panel hidden" id="tab-logs">
+          <div class="editor-toolbar">
+            <div class="filter-pills" id="log-vm-filters">
+              <button class="filter-pill active" data-vm="all" type="button">全部设备</button>
+              <button class="filter-pill" data-vm="0" type="button">1 号机</button>
+              <button class="filter-pill" data-vm="1" type="button">2 号机</button>
+              <button class="filter-pill" data-vm="2" type="button">3 号机</button>
+            </div>
+            <div class="filter-pills" id="log-level-filters">
+              <button class="filter-pill active" data-level="all" type="button">全部级别</button>
+              <button class="filter-pill" data-level="INFO" type="button">常规</button>
+              <button class="filter-pill" data-level="WARN" type="button">提醒</button>
+              <button class="filter-pill" data-level="ERROR" type="button">异常</button>
+            </div>
+            <div class="profile-copy-bar">
+              <label class="dock-checkbox" style="color: var(--text-main); font-weight: 700;">
+                <input type="checkbox" id="log-auto-scroll" checked />
+                <span>自动滚屏</span>
+              </label>
+              <button class="coc-btn coc-btn-light compact" id="btn-refresh-logs" type="button">刷新日志</button>
+              <button class="coc-btn coc-btn-light compact" id="btn-clear-logs-view" type="button">清屏</button>
+            </div>
+          </div>
+          <div class="log-feed" id="log-feed">
+            <div class="empty-state">暂无运行日志</div>
+          </div>
+        </section>
+
+        <!-- Tab 4: 采图与识别调试 -->
+        <section class="tab-panel hidden" id="tab-vision">
+          <div class="editor-toolbar">
+            <div class="profile-copy-bar">
+              <select class="coc-select compact" id="vision-vm-select" aria-label="选择采图模拟器">
+                <option value="0">1 号机</option>
+                <option value="1">2 号机</option>
+                <option value="2">3 号机</option>
+              </select>
+              <button class="coc-btn coc-btn-blue compact" id="btn-pull-frame" type="button">拉取高清画面</button>
+              <button class="coc-btn coc-btn-light compact" id="btn-clear-selection" type="button">清除选区</button>
+            </div>
+            <div class="fleet-hint">在画面上按住鼠标左键拖拽框选区域，可保存图标模板或直接测试识别效果</div>
+          </div>
+
+          <div class="vision-layout">
+            <div class="canvas-stage">
+              <div class="vision-coords-bar">
+                <span id="vision-box-readout">选区：未框选（将使用整张画面）</span>
+                <span id="vision-frame-dim">画面尺寸：-- × --</span>
+              </div>
+              <div class="canvas-wrap">
+                <canvas class="vision-canvas" id="vision-canvas"></canvas>
+                <div class="frame-placeholder" id="vision-placeholder">
+                  <svg width="38" height="38" viewBox="0 0 24 24" fill="none">
+                    <rect x="3" y="5" width="18" height="14" rx="2" stroke="#5ec2ff" stroke-width="1.8" />
+                    <circle cx="9" cy="10" r="1.5" fill="#7dfff5" />
+                    <path d="M5 17l5-4 3 2.5 3.5-3.5 2.5 5" stroke="#5ec2ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                  <span>点击「拉取高清画面」开始采图与识别测试</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="vision-sidebar">
+              <div class="vision-card">
+                <h4>保存自采图标模板</h4>
+                <div class="vision-form-row">
+                  <input class="coc-input" id="tpl-crop-name" type="text" placeholder="输入模板名称（如：进攻按钮）" />
+                  <button class="coc-btn coc-btn-cyan compact" id="btn-crop-template" type="button">保存框选模板</button>
+                </div>
+              </div>
+
+              <div class="vision-card">
+                <h4>实时识别调试</h4>
+                <div class="vision-form-row">
+                  <button class="coc-btn coc-btn-blue compact" id="btn-test-ocr" type="button">测试文字识别</button>
+                </div>
+                <div class="vision-form-row">
+                  <select class="coc-select compact" id="match-template-select">
+                    <option value="">请先选择图标模板</option>
+                  </select>
+                  <input class="coc-input" id="match-threshold-input" type="number" min="0.4" max="0.99" step="0.02" value="0.80" style="max-width: 86px;" title="匹配阈值" />
+                  <button class="coc-btn coc-btn-amber compact" id="btn-test-match" type="button">测试图标匹配</button>
+                </div>
+                <div class="debug-result-box" id="vision-debug-result">尚未执行测试</div>
+              </div>
+
+              <div class="vision-card">
+                <div class="chip-group-head" style="margin-bottom: 4px;">
+                  <h4 style="margin:0;">已采集图标库</h4>
+                  <button class="chip-batch-btn" id="btn-refresh-templates" type="button">刷新列表</button>
+                </div>
+                <div class="template-gallery" id="template-gallery">
+                  <div class="empty-state" style="grid-column: 1 / -1; padding: 14px;">暂无已保存模板</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 5: 模拟器管理 -->
+        <section class="tab-panel hidden" id="tab-vms">
+          <div class="editor-toolbar">
+            <div class="section-label">
+              <span class="crystal-dot"></span>
+              <span>模拟器运行与低耗参数调优</span>
+            </div>
+            <div class="profile-copy-bar">
+              <button class="coc-btn coc-btn-light compact" id="btn-refresh-vms" type="button">刷新设备列表</button>
+              <button class="coc-btn coc-btn-cyan compact" id="btn-all-low-load" type="button">一键全部应用低负载</button>
+            </div>
+          </div>
+          <div class="vm-mgr-grid" id="vm-mgr-grid">
+            <div class="skeleton-card">正在读取模拟器设备信息...</div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- 未保存修改悬浮条 -->
+  <div class="save-dock hidden" id="save-dock">
+    <div class="save-dock-inner">
+      <div class="save-dock-left">
+        <div class="dock-pulse"></div>
+        <div>
+          <div class="dock-title">当前方案有 <strong id="dock-dirty-count">0</strong> 项未保存修改</div>
+          <div class="dock-sub" id="dock-target-vm">目标设备：1 号机</div>
+        </div>
+      </div>
+      <div class="save-dock-actions">
+        <button class="coc-btn coc-btn-slate compact" id="btn-discard-profile" type="button">还原修改</button>
+        <button class="coc-btn coc-btn-cyan compact" id="btn-save-profile" type="button">保存挂机方案</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 方案备份与恢复弹窗 -->
+  <div class="modal-backdrop hidden" id="backup-modal" role="dialog" aria-modal="true" aria-labelledby="backup-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="backup-modal-title">挂机方案备份与恢复</h3>
+        <button class="coc-btn coc-btn-slate compact" id="btn-close-backup-modal" type="button">关闭</button>
+      </div>
+      <div class="modal-body">
+        <div class="backup-list" id="backup-list">
+          <div class="empty-state">正在读取历史备份...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 异常截图大图预览弹窗 -->
+  <div class="modal-backdrop hidden" id="lightbox-modal" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <h3 id="lightbox-title">异常现场截图</h3>
+        <button class="coc-btn coc-btn-slate compact" id="btn-close-lightbox" type="button">关闭</button>
+      </div>
+      <div class="modal-body">
+        <img class="lightbox-img" id="lightbox-img" src="" alt="异常截图预览" />
+      </div>
+    </div>
+  </div>
+
+  <!-- 悬浮提示堆叠 -->
+  <div class="toast-stack" id="toast-stack"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
